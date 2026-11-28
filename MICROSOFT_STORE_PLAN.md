@@ -105,8 +105,8 @@ Automate the MSIX build (reusing `tools/Package.ps1`'s AOT publish + third-party
 - Installed with `tools/Package-Msix.ps1 -Install` (identity `LightPdf.LocalTest`) and launched from Start: runs from the package, the ⋮ menu hides "Remove LightPdf from 'Open with'", and "Make LightPdf the default PDF app…" opens Settings without registry writes.
 - `app.manifest` now declares PerMonitorV2 DPI awareness (WACK checks it).
 - Still to do: the checklist below, and WACK, which needs an **admin** shell:
-  - `& "${env:ProgramFiles(x86)}\Windows Kits\App Certification Kitppcert.exe" reset`
-  - `& "${env:ProgramFiles(x86)}\Windows Kits\App Certification Kitppcert.exe" test -packagefullname <PackageFullName> -reportoutputpath C:\Git\LightPDFReader\dist\wack.xml`
+  - `& "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe" reset`
+  - `& "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe" test -packagefullname <PackageFullName> -reportoutputpath C:\Git\LightPDFReader\dist\wack.xml`
   - Test the *installed* package (`(Get-AppxPackage LightPdf.LocalTest).PackageFullName`). A "Blocked executables" FAIL is optional and can be ignored; everything else must be PASS or WARNING.
 - Remove the test install before installing from the Store (same identity once the real values are in): `Get-AppxPackage LightPdf.LocalTest | Remove-AppxPackage`.
 
