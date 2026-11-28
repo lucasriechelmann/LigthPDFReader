@@ -18,6 +18,14 @@ public sealed class FileAssociation(RegistryKey root)
     /// <summary>Opens the app's own page in Settings › Default apps (Windows 11).</summary>
     public const string SettingsUri = "ms-settings:defaultapps?registeredAppUser=" + AppName;
 
+    /// <summary>
+    /// The Default apps page for this app: by package app id for the MSIX (Store) build,
+    /// by the registry name from <see cref="Register"/> otherwise.
+    /// </summary>
+    public static string GetSettingsUri(string? packagedAumid) => packagedAumid is null
+        ? SettingsUri
+        : "ms-settings:defaultapps?registeredAUMID=" + Uri.EscapeDataString(packagedAumid);
+
     /// <summary>The real thing: HKEY_CURRENT_USER.</summary>
     public static FileAssociation ForCurrentUser() => new(Registry.CurrentUser);
 

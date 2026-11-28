@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -44,7 +45,25 @@ public partial class MainWindow
     {
         string version = Assembly.GetExecutingAssembly()
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
-        ShowInfo($"LightPdf {version} · a fast, minimal PDF reader. PDF rendering by PDFium (BSD), UI by Avalonia (MIT). " +
-                 "Licenses: THIRD-PARTY-NOTICES.txt next to LightPdf.exe.");
+        ShowMessage($"LightPdf {version} · a fast, minimal PDF reader. PDF rendering by PDFium (BSD), UI by Avalonia (MIT). " +
+                    "Licenses: THIRD-PARTY-NOTICES.txt next to LightPdf.exe.",
+                    autoHide: false, "Buy me a coffee ☕", OpenSupportPage);
+    }
+
+    /// <summary>Donation page; opened only when the user clicks (the app itself makes no network requests).</summary>
+    private const string SupportUrl = "https://buymeacoffee.com/lucasriechelmann";
+
+    private void OnSupportClick(object? sender, RoutedEventArgs e) => OpenSupportPage();
+
+    private void OpenSupportPage()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(SupportUrl) { UseShellExecute = true });
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            ShowError($"Could not open the browser: {ex.Message}. The page is {SupportUrl}");
+        }
     }
 }

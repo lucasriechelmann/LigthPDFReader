@@ -147,6 +147,22 @@ public sealed class FileAssociationTests : IDisposable
     }
 
     [Fact]
+    public void SettingsUri_Unpackaged_UsesRegisteredAppName()
+        => Assert.Equal("ms-settings:defaultapps?registeredAppUser=LightPdf", FileAssociation.GetSettingsUri(null));
+
+    [Fact]
+    public void SettingsUri_Packaged_UsesEscapedAumid()
+        => Assert.Equal("ms-settings:defaultapps?registeredAUMID=Pub.LightPdf_abc123%21App",
+                        FileAssociation.GetSettingsUri("Pub.LightPdf_abc123!App"));
+
+    [Fact]
+    public void PackageIdentity_TestHostIsUnpackaged()
+    {
+        Assert.False(PackageIdentity.IsPackaged);
+        Assert.Null(PackageIdentity.ApplicationUserModelId);
+    }
+
+    [Fact]
     public void IsRegistered_FalseForADifferentExe()
     {
         _assoc.Register(Exe, Icon);

@@ -23,14 +23,24 @@ public partial class MainWindow
             await OpenFilesAsync(paths);
     }
 
+    /// <summary>
+    /// The Store (MSIX) build gets its .pdf association from the package manifest, and Windows
+    /// removes it on uninstall, so the manual "Remove from Open with" entry only applies unpackaged.
+    /// </summary>
+    private void InitIntegrationMenu() => UnregisterMenuItem.IsVisible = !PackageIdentity.IsPackaged;
+
     private void OnMakeDefaultClick(object? sender, RoutedEventArgs e)
     {
         try
         {
-            Registration.Register();
+            string? aumid = PackageIdentity.ApplicationUserModelId;
+            if (aumid is null)
+                Registration.Register(); // packaged: already registered by the manifest
             // Windows only lets the user pick the default; take them straight to this app's page.
-            Process.Start(new ProcessStartInfo(FileAssociation.SettingsUri) { UseShellExecute = true });
-            ShowStatus("Registered. In Settings, choose LightPdf for .pdf files.");
+            Process.Start(new ProcessStartInfo(FileAssociation.GetSettingsUri(aumid)) { UseShellExecute = true });
+            ShowStatus(aumid is null
+                ? "Registered. In Settings, choose LightPdf for .pdf files."
+                : "In Settings, choose LightPdf for .pdf files.");
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or InvalidOperationException
                                    or System.ComponentModel.Win32Exception)

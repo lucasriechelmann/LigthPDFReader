@@ -34,6 +34,7 @@ public partial class MainWindow : Window
         PageBox.LostFocus += (_, _) => UpdateToolbar();
         InitSearchBar();
         SyncAppearanceMenu();
+        InitIntegrationMenu();
         UpdateUi();
     }
 

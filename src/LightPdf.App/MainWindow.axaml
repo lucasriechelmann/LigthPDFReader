@@ -81,8 +81,9 @@
                         </MenuItem>
                         <Separator />
                         <MenuItem Header="Make LightPdf the default PDF app…" Click="OnMakeDefaultClick" />
-                        <MenuItem Header="Remove LightPdf from “Open with”" Click="OnUnregisterClick" />
+                        <MenuItem x:Name="UnregisterMenuItem" Header="Remove LightPdf from “Open with”" Click="OnUnregisterClick" />
                         <Separator />
+                        <MenuItem Header="Support LightPdf (buy me a coffee)…" Click="OnSupportClick" />
                         <MenuItem Header="About LightPdf" Click="OnAboutClick" />
                     </MenuFlyout>
                 </Button.Flyout>

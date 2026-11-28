@@ -59,6 +59,11 @@ See [PLAN.md](PLAN.md): goals, design decisions, and measured results for each m
 - `src/LightPdf.Core`: documents, layout, search, printing layout, settings, single-instance, file association (UI-free, unit-tested)
 - `src/LightPdf.App`: Avalonia 12 UI
 
+## Support
+
+LightPdf is free, with no ads and no telemetry. If it saves you time, you can
+[buy me a coffee](https://buymeacoffee.com/lucasriechelmann) ☕.
+
 ## License
 
 MIT (see [LICENSE](LICENSE)). Third-party licenses are in `THIRD-PARTY-NOTICES.txt` next to the exe,

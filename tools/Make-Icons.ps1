@@ -6,12 +6,14 @@
   -Variant  feather color scheme: night (silver on navy-charcoal), ember (gold on dark brown-black),
             teal (mint on dark slate)
   -Preview  only write a comparison sheet of all variants to dist/icon-options.png
+  -StoreAssets  only write the MSIX (Microsoft Store) PNG logos to store/Assets
 
   Output: src/LightPdf.App/Assets/app.ico and pdf-document.ico
 #>
 param(
     [ValidateSet('night', 'ember', 'teal')] [string]$Variant = 'night',
-    [switch]$Preview
+    [switch]$Preview,
+    [switch]$StoreAssets
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
@@ -235,6 +237,51 @@ if ($Preview) {
     $out = Join-Path $dist 'icon-options.png'
     $sheet.Save($out, [System.Drawing.Imaging.ImageFormat]::Png)
     Write-Host "preview: $out"
+    return
+}
+
+# ---------------------------------------------------------------- MSIX logos
+
+if ($StoreAssets) {
+    # File names carry MRT qualifiers (scale-*, targetsize-*); makepri indexes them into resources.pri,
+    # and the manifest refers to the unqualified name (e.g. Assets\Square44x44Logo.png).
+    $storeDir = Join-Path $root 'store/Assets'
+    Remove-Item -Recurse -Force $storeDir -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory -Force $storeDir | Out-Null
+
+    # Icon of $iconSize px centered on a transparent $w x $h canvas.
+    function Save-Logo([string]$name, [int]$w, [int]$h, [int]$iconSize, [scriptblock]$draw) {
+        $bmp = New-Object System.Drawing.Bitmap $w, $h, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+        $g = [System.Drawing.Graphics]::FromImage($bmp)
+        $g.Clear([System.Drawing.Color]::Transparent)
+        $icon = & $draw $iconSize
+        $g.DrawImage($icon, [int](($w - $iconSize) / 2), [int](($h - $iconSize) / 2), $iconSize, $iconSize)
+        $icon.Dispose(); $g.Dispose()
+        $bmp.Save((Join-Path $storeDir $name), [System.Drawing.Imaging.ImageFormat]::Png)
+        $bmp.Dispose()
+    }
+    $app = { param($s) Draw-AppIcon $s $Variant }
+    $doc = ${function:Draw-DocumentIcon}
+
+    foreach ($scale in 100, 125, 150, 200, 400) {
+        $f = $scale / 100
+        function Px([double]$v) { [int][Math]::Round($v * $f) }
+        Save-Logo "StoreLogo.scale-$scale.png"           (Px 50)  (Px 50)  (Px 50)  $app
+        Save-Logo "Square44x44Logo.scale-$scale.png"     (Px 44)  (Px 44)  (Px 44)  $app
+        Save-Logo "Square150x150Logo.scale-$scale.png"   (Px 150) (Px 150) (Px 100) $app   # Start tiles have padding
+        Save-Logo "Wide310x150Logo.scale-$scale.png"     (Px 310) (Px 150) (Px 100) $app
+    }
+    # Taskbar, Start list, and file-type icons are picked by exact pixel size.
+    foreach ($t in 16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256) {
+        Save-Logo "Square44x44Logo.targetsize-$t.png"                   $t $t $t $app
+        Save-Logo "Square44x44Logo.targetsize-${t}_altform-unplated.png" $t $t $t $app
+        Save-Logo "PdfDocument.targetsize-$t.png"                       $t $t $t $doc
+    }
+    Save-Logo 'PdfDocument.scale-100.png' 44 44 44 $doc
+    Save-Logo 'PdfDocument.scale-200.png' 88 88 88 $doc
+
+    $files = Get-ChildItem $storeDir -File
+    Write-Host ("store/Assets: {0} PNGs, {1:N0} KB" -f $files.Count, (($files | Measure-Object Length -Sum).Sum / 1KB))
     return
 }
 
