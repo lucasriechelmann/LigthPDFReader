@@ -8,6 +8,10 @@ Goal: Publish **LightPdf** for free on the Microsoft Store as an **MSIX** packag
 
 ## Phase 1 — Partner Center & Repo Housekeeping
 
+### Status (2026-11-28)
+- Reserved as **Light PDF Free** (Store ID `9NGK1F0MLH6K`, PFN `57690riechelmann.LightPDFFree_gvpnmk4ykwk7y`); values in `store/StoreIdentity.psd1`. The build's family-name check matches Partner Center's.
+- The exe, window title and in-app name stay "LightPdf"; only the package/Start menu/Store name is "Light PDF Free".
+
 1. **Resolve repo/URL spelling (optional, recommended before publishing):**
    - Currently the GitHub repository and Pages URL contain a typo: `LigthPDFReader` (referenced in `README.md`, `installer/LightPdf.iss`, and `docs/index.html`).
    - Decide before submitting whether to rename the GitHub repo to `LightPDFReader` (GitHub automatically redirects old URLs) so the Privacy Policy and Support URLs in Partner Center look clean.
@@ -102,13 +106,13 @@ Automate the MSIX build (reusing `tools/Package.ps1`'s AOT publish + third-party
 ## Phase 4 — Local Testing & Certification Verification
 
 ### Status (2026-11-28)
-- Installed with `tools/Package-Msix.ps1 -Install` (identity `LightPdf.LocalTest`) and launched from Start: runs from the package, the ⋮ menu hides "Remove LightPdf from 'Open with'", and "Make LightPdf the default PDF app…" opens Settings without registry writes.
+- Installed with `tools/Package-Msix.ps1 -Install` (first with a local test identity, now with the real one) and launched from Start: runs from the package, the ⋮ menu hides "Remove LightPdf from 'Open with'", and "Make LightPdf the default PDF app…" opens Settings without registry writes.
 - `app.manifest` now declares PerMonitorV2 DPI awareness (WACK checks it).
 - Still to do: the checklist below, and WACK, which needs an **admin** shell:
   - `& "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe" reset`
   - `& "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe" test -packagefullname <PackageFullName> -reportoutputpath C:\Git\LightPDFReader\dist\wack.xml`
-  - Test the *installed* package (`(Get-AppxPackage LightPdf.LocalTest).PackageFullName`). A "Blocked executables" FAIL is optional and can be ignored; everything else must be PASS or WARNING.
-- Remove the test install before installing from the Store (same identity once the real values are in): `Get-AppxPackage LightPdf.LocalTest | Remove-AppxPackage`.
+  - Test the *installed* package (`57690riechelmann.LightPDFFree_1.0.1.0_x64__gvpnmk4ykwk7y`). A "Blocked executables" FAIL is optional and can be ignored; everything else must be PASS or WARNING.
+- Remove the test install before installing from the Store (same identity): `Get-AppxPackage 57690riechelmann.LightPDFFree | Remove-AppxPackage`.
 
 Install the package locally on Windows 11 and test:
 - [ ] Clean install via double-click / `Add-AppxPackage`.

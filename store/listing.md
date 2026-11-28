@@ -1,4 +1,6 @@
-# Microsoft Store listing: LightPdf
+# Microsoft Store listing: Light PDF Free
+
+Store ID 9NGK1F0MLH6K. The Store name is "Light PDF Free"; the app calls itself LightPdf.
 
 Source of truth for what goes into Partner Center (English (United States) listing). Paste from here.
 
@@ -13,7 +15,7 @@ Source of truth for what goes into Partner Center (English (United States) listi
 
 ## Description
 
-LightPdf is a fast, minimal PDF reader for Windows. It opens a document in about a third of a second and does only what a reader should: read, find, copy and print. No accounts, no cloud, no sign-up prompts, no ads and no telemetry.
+Light PDF Free (LightPdf) is a fast, minimal PDF reader for Windows. It opens a document in about a third of a second and does only what a reader should: read, find, copy and print. No accounts, no cloud, no sign-up prompts, no ads and no telemetry.
 
 Read: continuous scrolling, smooth zoom, fit width or fit page, and tabs for several documents. Each file reopens at the page and zoom where you left it.
 
