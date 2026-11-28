@@ -87,7 +87,7 @@ Automate the MSIX build (reusing `tools/Package.ps1`'s AOT publish + third-party
 4. Copy `store/Assets/` and render `AppxManifest.xml` with version + identity values into `dist/msix-stage/`.
 5. Generate `resources.pri` using `makepri.exe` (for scaled/unplated icons).
 6. Pack with `makeappx.exe pack /d dist/msix-stage /p dist/LightPdf-<version>-x64.msix /o`.
-7. Support optional `-LocalTestSign` flag to sign with a local dev cert for sideload testing only.
+7. Support an optional `-Install` flag that registers the staged package for local testing (`Add-AppxPackage -Register`, needs Developer Mode, no certificate).
 
 ---
 
@@ -95,13 +95,22 @@ Automate the MSIX build (reusing `tools/Package.ps1`'s AOT publish + third-party
 - Logos: `tools/Make-Icons.ps1 -StoreAssets` → `store/Assets/` (64 PNGs: scale-100…400, targetsize-16…256, unplated).
 - Manifest: `store/AppxManifest.xml` with `{{...}}` placeholders; identity lives in `store/StoreIdentity.psd1` (local-test values until Partner Center gives the real ones).
 - License notices: shared `tools/Write-Notices.ps1`, used by both `Package.ps1` and `Package-Msix.ps1`.
-- `tools/Package-Msix.ps1 [-LocalTestSign] [-SkipTests]` → `dist/LightPdf-<version>-x64.msix`. The default makepri config's `<packaging>` section is removed so all logo scales stay in a single `resources.pri` (split PRIs are only used by bundles).
+- `tools/Package-Msix.ps1 [-Install] [-SkipTests]` → `dist/LightPdf-<version>-x64.msix` (unsigned on purpose: Partner Center signs it; double-clicking it fails with 0x800B010A, that's expected). It recomputes the package family name from Name + Publisher and stops if it doesn't match Partner Center's. The default makepri config's `<packaging>` section is removed so all logo scales stay in a single `resources.pri` (split PRIs are only used by bundles).
 
 ---
 
 ## Phase 4 — Local Testing & Certification Verification
 
-Sideload the locally signed `.msix` on Windows 11 and test:
+### Status (2026-11-28)
+- Installed with `tools/Package-Msix.ps1 -Install` (identity `LightPdf.LocalTest`) and launched from Start: runs from the package, the ⋮ menu hides "Remove LightPdf from 'Open with'", and "Make LightPdf the default PDF app…" opens Settings without registry writes.
+- `app.manifest` now declares PerMonitorV2 DPI awareness (WACK checks it).
+- Still to do: the checklist below, and WACK, which needs an **admin** shell:
+  - `& "${env:ProgramFiles(x86)}\Windows Kits\App Certification Kitppcert.exe" reset`
+  - `& "${env:ProgramFiles(x86)}\Windows Kits\App Certification Kitppcert.exe" test -packagefullname <PackageFullName> -reportoutputpath C:\Git\LightPDFReader\dist\wack.xml`
+  - Test the *installed* package (`(Get-AppxPackage LightPdf.LocalTest).PackageFullName`). A "Blocked executables" FAIL is optional and can be ignored; everything else must be PASS or WARNING.
+- Remove the test install before installing from the Store (same identity once the real values are in): `Get-AppxPackage LightPdf.LocalTest | Remove-AppxPackage`.
+
+Install the package locally on Windows 11 and test:
 - [ ] Clean install via double-click / `Add-AppxPackage`.
 - [ ] Cold startup speed and rendering of multi-page PDFs (verify ANGLE/Skia/PDFium DLLs load cleanly).
 - [ ] Text selection, `Ctrl+C` copy, `Ctrl+F` search, zoom, fit width/page, and `Ctrl+I` night mode.
@@ -117,6 +126,11 @@ Sideload the locally signed `.msix` on Windows 11 and test:
 ---
 
 ## Phase 5 — Store Listing Assets & Privacy Policy
+
+### Status (done, 2026-11-28)
+- `docs/privacy.html` written and linked from the website footer (push before filling Partner Center, then check it returns 200).
+- All listing text, the runFullTrust justification (412 of 500 characters), certification notes and IARC answers are in `store/listing.md`.
+- Four 1920×1080 screenshots in `store/screenshots/`, made by `tools/Make-StoreScreenshots.ps1`: Debug build, throwaway data folder (`LIGHTPDF_DATA_DIR`, Debug only), demo PDF from `tools/site/sample.html`, driven by UI Automation and a Debug-only `--find` option. The existing website screenshots (1252×1039) are too narrow for the Store (min 1366 wide).
 
 1. **Privacy Policy (`docs/privacy.html`)**:
    - Add a concise static page on GitHub Pages stating that LightPdf makes **zero network requests**, has no accounts/cloud/telemetry, and stores only local settings and recent-file history on the user's device.

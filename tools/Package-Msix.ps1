@@ -3,16 +3,18 @@
 
   Same Native AOT build as Package.ps1 (installer + zip), plus the MSIX manifest (store/AppxManifest.xml,
   identity from store/StoreIdentity.psd1), the Store logos (store/Assets, from Make-Icons.ps1 -StoreAssets)
-  and resources.pri. Needs the Windows 10/11 SDK (makeappx, makepri, signtool).
+  and resources.pri. Needs the Windows 10/11 SDK (makeappx, makepri).
 
-  Upload the unsigned .msix to Partner Center; the Store signs it.
+  The .msix is unsigned on purpose: upload it to Partner Center, which signs it. (Double-clicking it
+  therefore fails with 0x800B010A; that's expected.)
 
-  -LocalTestSign  also sign it with a self-signed certificate (subject = Publisher), for installing on this
-                  PC before submitting. Windows only installs it once that certificate is trusted (see output).
-  -SkipTests      don't run the unit tests first.
+  -Install    also install the staged package on this PC for testing (Add-AppxPackage -Register; needs
+              Developer Mode, no certificate). Remove it before installing from the Store (same identity):
+                Get-AppxPackage <IdentityName> | Remove-AppxPackage
+  -SkipTests  don't run the unit tests first.
 #>
 param(
-    [switch]$LocalTestSign,
+    [switch]$Install,
     [switch]$SkipTests
 )
 $ErrorActionPreference = 'Stop'
@@ -31,8 +33,22 @@ $identity = Import-PowerShellDataFile (Join-Path $root 'store/StoreIdentity.psd1
 foreach ($key in 'IdentityName', 'Publisher', 'PublisherDisplayName', 'DisplayName') {
     if (-not $identity[$key]) { throw "store/StoreIdentity.psd1 is missing $key." }
 }
-if ($identity.Publisher -eq 'CN=LightPdf Local Test' -and -not $LocalTestSign) {
-    Write-Warning 'store/StoreIdentity.psd1 still has the local test identity: fill in the Partner Center values before uploading.'
+
+# Package family name = Name + '_' + 13 chars of Crockford base32 over the first 8 bytes (+1 zero bit) of
+# SHA-256(UTF-16LE Publisher). Recomputing it catches a mistyped Publisher before Partner Center does.
+function Get-PublisherId([string]$publisher) {
+    $hash = [Security.Cryptography.SHA256]::HashData([Text.Encoding]::Unicode.GetBytes($publisher))
+    $bits = -join ($hash[0..7] | ForEach-Object { [Convert]::ToString($_, 2).PadLeft(8, '0') }) + '0'
+    $alphabet = '0123456789abcdefghjkmnpqrstvwxyz'
+    -join (0..12 | ForEach-Object { $alphabet[[Convert]::ToInt32($bits.Substring($_ * 5, 5), 2)] })
+}
+$familyName = "$($identity.IdentityName)_$(Get-PublisherId $identity.Publisher)"
+if ($identity.PackageFamilyName) {
+    if ($identity.PackageFamilyName -ne $familyName) {
+        throw "Package family name mismatch: Partner Center says $($identity.PackageFamilyName), Name + Publisher give $familyName. Check store/StoreIdentity.psd1."
+    }
+} else {
+    Write-Warning 'store/StoreIdentity.psd1 has no PackageFamilyName yet (local test identity): fill in the Partner Center values before uploading.'
 }
 
 # --- Windows SDK tools ---------------------------------------------------------------------------------
@@ -42,7 +58,6 @@ $sdkBin = Get-ChildItem (Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin
 if (-not $sdkBin) { throw 'Windows SDK not found (needs makeappx.exe): install the Windows 10/11 SDK.' }
 $makeappx = Join-Path $sdkBin.FullName 'x64\makeappx.exe'
 $makepri  = Join-Path $sdkBin.FullName 'x64\makepri.exe'
-$signtool = Join-Path $sdkBin.FullName 'x64\signtool.exe'
 
 function Invoke-Tool([string]$exe, [string[]]$arguments) {
     $output = & $exe @arguments 2>&1
@@ -101,26 +116,14 @@ Invoke-Tool $makepri @('new', '/pr', $stage, '/cf', $priConfig, '/mn', $manifest
 $msix = Join-Path $dist "LightPdf-$version-x64.msix"
 Invoke-Tool $makeappx @('pack', '/d', $stage, '/p', $msix, '/o')
 
-# --- optional local test signature ---------------------------------------------------------------------
-if ($LocalTestSign) {
-    $subject = $identity.Publisher
-    $cert = Get-ChildItem Cert:\CurrentUser\My |
-        Where-Object { $_.Subject -eq $subject -and $_.NotAfter -gt (Get-Date).AddDays(1) -and $_.HasPrivateKey } |
-        Sort-Object NotAfter -Descending | Select-Object -First 1
-    if (-not $cert) {
-        $cert = New-SelfSignedCertificate -Type Custom -Subject $subject -KeyUsage DigitalSignature `
-            -FriendlyName 'LightPdf MSIX local test' -CertStoreLocation Cert:\CurrentUser\My `
-            -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
-        Write-Host "Created test certificate $($cert.Thumbprint) ($subject) in Cert:\CurrentUser\My"
-    }
-    $cer = Join-Path $dist 'LightPdf-LocalTest.cer'
-    Export-Certificate -Cert $cert -FilePath $cer | Out-Null
-    Invoke-Tool $signtool @('sign', '/fd', 'SHA256', '/sha1', $cert.Thumbprint, $msix)
-
-    Write-Host ''
-    Write-Host 'Signed for local testing only. To install it, trust the certificate once (admin PowerShell):'
-    Write-Host "  Import-Certificate -FilePath '$cer' -CertStoreLocation Cert:\LocalMachine\TrustedPeople"
-    Write-Host "then:  Add-AppxPackage '$msix'"
+# --- optional local install ----------------------------------------------------------------------------
+if ($Install) {
+    # Registering the staged folder installs without a signature (Developer Mode), so there's no test
+    # certificate to trust machine-wide.
+    Get-AppxPackage -Name $identity.IdentityName | Remove-AppxPackage
+    Add-AppxPackage -Register $manifestPath
+    Write-Host "Installed $familyName. Start it with:  Start-Process 'shell:AppsFolder\$familyName!App'"
+    Write-Host "Remove it with:  Get-AppxPackage $($identity.IdentityName) | Remove-AppxPackage"
 }
 
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue

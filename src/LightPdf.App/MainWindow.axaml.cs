@@ -48,6 +48,13 @@ public partial class MainWindow : Window
 
         if (_options.PrintToPdfPath is { } output && ActiveTab is not null)
             await PrintToPdfAndExitAsync(output);
+
+        if (_options.FindText is { } find && ActiveTab is not null)
+        {
+            ShowSearchBar();
+            SearchBox.Text = find;
+            RunSearch();
+        }
     }
 
     // ---------------------------------------------------------------- tabs

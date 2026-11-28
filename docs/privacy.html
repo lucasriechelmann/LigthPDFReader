@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy · LightPdf</title>
+  <meta name="description" content="LightPdf makes no network requests of its own, has no accounts and no telemetry, and keeps its few settings on your PC.">
+  <meta name="theme-color" content="#0e121b">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+  <style>
+    :root { --bg: #0e121b; --surface: #171e2e; --line: #273149; --text: #e8edf5; --muted: #9aa7bf; --link: #9fc0f2; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.65 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; gap: 10px; height: 60px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 650; font-size: 18px; }
+    .brand img { width: 28px; height: 28px; }
+    main { padding: 40px 0 56px; }
+    h1 { font-size: 34px; line-height: 1.2; margin: 0 0 6px; }
+    h2 { font-size: 20px; margin: 34px 0 8px; }
+    .updated { color: var(--muted); margin: 0 0 28px; }
+    .summary { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; }
+    .summary p { margin: 0; }
+    ul { padding-left: 22px; }
+    li { margin: 6px 0; }
+    code { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 14px; word-break: break-all; }
+    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 22px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/icon-64.png" alt="" width="28" height="28">LightPdf</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Privacy policy</h1>
+    <p class="updated">Applies to every LightPdf edition: Microsoft Store, installer and portable zip. Last updated 28 November 2026.</p>
+
+    <div class="summary">
+      <p><strong>In short:</strong> LightPdf doesn't collect, send or share any of your data. It has no accounts,
+        no ads, no analytics and no telemetry, and it makes no network requests of its own.</p>
+    </div>
+
+    <h2>What stays on your PC</h2>
+    <p>To work as a reader, LightPdf keeps a few small files on your own computer. They never leave it.</p>
+    <ul>
+      <li><strong>Settings</strong> (<code>settings.json</code>): your theme and night-reading choice.</li>
+      <li><strong>Recent files</strong> (<code>recent.json</code>): the paths of PDFs you opened, with the page and zoom
+        you left them at, so they reopen where you stopped. Clear it by deleting the file.</li>
+      <li><strong>Error log</strong> (<code>errors.log</code>): technical details if something goes wrong, kept under 1 MB,
+        so you can attach it to a bug report if you choose to.</li>
+    </ul>
+    <p>The installer and portable editions keep them in <code>%AppData%\LightPdf</code> and
+      <code>%LocalAppData%\LightPdf</code>. The Microsoft Store edition uses the same folders if they already exist;
+      otherwise Windows keeps them in the app's private storage and deletes them when you uninstall it.</p>
+
+    <h2>Your documents</h2>
+    <p>PDFs are opened and drawn locally with PDFium. LightPdf has no JavaScript or form engine, doesn't follow links
+      inside documents, and never uploads, copies or scans your files. When you print, pages go only to the printer you
+      pick in the Windows print dialog.</p>
+
+    <h2>Links that open your browser</h2>
+    <p>Two menu items open a web page in your default browser, only when you click them: <em>Support LightPdf (buy me a
+      coffee)</em> opens <a href="https://buymeacoffee.com/lucasriechelmann">buymeacoffee.com</a>, and <em>Make LightPdf
+      the default PDF app</em> opens Windows Settings. What happens there is covered by those sites' own policies.</p>
+
+    <h2>Microsoft Store</h2>
+    <p>If you install LightPdf from the Microsoft Store, Microsoft handles the download, updates and any diagnostics
+      under the <a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>. LightPdf doesn't
+      receive any of that data.</p>
+
+    <h2>Children</h2>
+    <p>LightPdf collects no personal information from anyone, including children.</p>
+
+    <h2>Changes and contact</h2>
+    <p>If this policy changes, the new version will be posted on this page with a new date. Questions? Open an issue on
+      <a href="https://github.com/lucasriechelmann/LigthPDFReader/issues">GitHub</a>.</p>
+  </main>
+
+  <footer>
+    <div class="wrap">LightPdf · <a href="./">Home</a> · <a href="https://github.com/lucasriechelmann/LigthPDFReader">GitHub</a></div>
+  </footer>
+</body>
+</html>

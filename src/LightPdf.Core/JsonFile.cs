@@ -13,8 +13,14 @@ internal sealed partial class LightPdfJsonContext : JsonSerializerContext;
 /// <summary>Small JSON files in %AppData%\LightPdf: tolerant loading, atomic saving.</summary>
 internal static class JsonFile
 {
-    public static string DefaultPath(string fileName) => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LightPdf", fileName);
+    public static string DefaultPath(string fileName) => Path.Combine(DataFolder, fileName);
+
+    private static string DataFolder =>
+#if DEBUG
+        // Debug builds only: a throwaway folder (Store screenshots, clean-start checks) instead of the real settings.
+        Environment.GetEnvironmentVariable("LIGHTPDF_DATA_DIR") is { Length: > 0 } dir ? dir :
+#endif
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LightPdf");
 
     /// <summary>The stored value, or null when the file is missing, unreadable or corrupt.</summary>
     public static T? Load<T>(string? path, JsonTypeInfo<T> type) where T : class

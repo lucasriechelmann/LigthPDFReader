@@ -9,6 +9,10 @@
     Publisher            = 'CN=LightPdf Local Test'
     # Package/Properties/PublisherDisplayName
     PublisherDisplayName = 'Lucas Riechelmann Ramos'
-    # The reserved app name (must match the name reserved in Partner Center)
+    # The reserved app name: must match Partner Center exactly (Store listing and Start menu name)
     DisplayName          = 'LightPdf'
+    # Package Family Name from Partner Center; the build checks it against Name + Publisher. Empty = local test.
+    PackageFamilyName    = ''
+    # Store ID (e.g. 9N...), for links and the "Get it from Microsoft" badge
+    StoreId              = ''
 }

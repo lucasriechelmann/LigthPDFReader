@@ -69,7 +69,8 @@ public partial class App : Application
 /// "Microsoft Print to PDF" (no dialog) and exits. Automated modes leave the recent files and settings untouched.
 /// </summary>
 public sealed record StartupOptions(IReadOnlyList<string> FilePaths, bool Bench,
-    string? SnapshotPath = null, string? PrintToPdfPath = null, int BenchScrollPages = 0, bool StartMaximized = false)
+    string? SnapshotPath = null, string? PrintToPdfPath = null, int BenchScrollPages = 0, bool StartMaximized = false,
+    string? FindText = null)
 {
     public bool Automated => Bench || PrintToPdfPath is not null;
 
@@ -77,7 +78,7 @@ public sealed record StartupOptions(IReadOnlyList<string> FilePaths, bool Bench,
     {
         bool bench = false, maximized = false;
         int scrollPages = 0;
-        string? snapshot = null, printToPdf = null;
+        string? snapshot = null, printToPdf = null, find = null;
         var files = new List<string>();
         for (int i = 0; i < args.Length; i++)
         {
@@ -87,9 +88,13 @@ public sealed record StartupOptions(IReadOnlyList<string> FilePaths, bool Bench,
                      && int.TryParse(args[++i], out scrollPages)) bench = true;
             else if (args[i].Equals("--snapshot", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length) snapshot = args[++i];
             else if (args[i].Equals("--print-to-pdf", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length) printToPdf = Path.GetFullPath(args[++i]);
+#if DEBUG
+            // Debug only: open the find bar with this text (Store screenshots, without sending keystrokes).
+            else if (args[i].Equals("--find", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length) find = args[++i];
+#endif
             else if (!args[i].StartsWith("--", StringComparison.Ordinal)) files.Add(FullPath(args[i]));
         }
-        return new StartupOptions(files, bench, snapshot, printToPdf, scrollPages, maximized);
+        return new StartupOptions(files, bench, snapshot, printToPdf, scrollPages, maximized, find);
     }
 
     /// <summary>
