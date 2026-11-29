@@ -156,6 +156,11 @@ Install the package locally on Windows 11 and test:
 
 ## Phase 6 — Submit & Ongoing Releases
 
+### Status (2026-11-29): submitted, In certification
+- Submission 1 (`LightPdf-1.0.1-x64.msix`, v1.0.1.0) submitted for certification on 2026-11-29; publishes automatically when it passes (usually hours, up to 3 business days).
+- Partner Center: Free, all markets, public; Productivity; privacy/website/support URLs; IARC Everyone/3+; English (US) listing with 12 features, 7 keywords, 4 captioned screenshots; runFullTrust justification (412/500); certification notes on Additional Testing Information.
+- Once live: add the "Get it from Microsoft" badge (Store ID `9NGK1F0MLH6K`) to `README.md` and `docs/index.html`, and remove the local test install before installing from the Store.
+
 1. Upload `dist/LightPdf-<version>-x64.msix` in Partner Center and submit for certification.
 2. Once live, add a **"Get it from Microsoft"** badge to `README.md` and `docs/index.html` alongside the installer and portable zip links.
 3. For future releases:
